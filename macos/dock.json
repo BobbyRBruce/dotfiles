@@ -1,0 +1,132 @@
+[
+  {
+    "id": "com.apple.apps.launcher",
+    "name": "Apps",
+    "path": "/System/Applications/Apps.app"
+  },
+  {
+    "id": "com.apple.mobilephone",
+    "name": "Phone",
+    "path": "/System/Applications/Phone.app"
+  },
+  {
+    "id": "com.apple.MobileSMS",
+    "name": "Messages",
+    "path": "/System/Applications/Messages.app"
+  },
+  {
+    "id": "com.apple.Safari",
+    "name": "Safari",
+    "path": "/Applications/Safari.app"
+  },
+  {
+    "id": "com.apple.Maps",
+    "name": "Maps",
+    "path": "/System/Applications/Maps.app"
+  },
+  {
+    "id": "com.apple.mail",
+    "name": "Mail",
+    "path": "/System/Applications/Mail.app"
+  },
+  {
+    "id": "com.apple.Photos",
+    "name": "Photos",
+    "path": "/System/Applications/Photos.app"
+  },
+  {
+    "id": "com.apple.FaceTime",
+    "name": "FaceTime",
+    "path": "/System/Applications/FaceTime.app"
+  },
+  {
+    "id": "com.apple.AddressBook",
+    "name": "Contacts",
+    "path": "/System/Applications/Contacts.app"
+  },
+  {
+    "id": "com.apple.iCal",
+    "name": "Calendar",
+    "path": "/System/Applications/Calendar.app"
+  },
+  {
+    "id": "com.apple.calculator",
+    "name": "Calculator",
+    "path": "/System/Applications/Calculator.app"
+  },
+  {
+    "id": "com.apple.reminders",
+    "name": "Reminders",
+    "path": "/System/Applications/Reminders.app"
+  },
+  {
+    "id": "com.apple.Notes",
+    "name": "Notes",
+    "path": "/System/Applications/Notes.app"
+  },
+  {
+    "id": "com.apple.news",
+    "name": "News",
+    "path": "/System/Applications/News.app"
+  },
+  {
+    "id": "com.apple.Music",
+    "name": "Music",
+    "path": "/System/Applications/Music.app"
+  },
+  {
+    "id": "com.apple.podcasts",
+    "name": "Podcasts",
+    "path": "/System/Applications/Podcasts.app"
+  },
+  {
+    "id": "com.apple.AppStore",
+    "name": "App Store",
+    "path": "/System/Applications/App Store.app"
+  },
+  {
+    "id": "com.apple.Terminal",
+    "name": "Terminal",
+    "path": "/System/Applications/Utilities/Terminal.app"
+  },
+  {
+    "id": "com.apple.systempreferences",
+    "name": "System Settings",
+    "path": "/System/Applications/System Settings.app"
+  },
+  {
+    "id": "com.microsoft.teams2",
+    "name": "Microsoft Teams",
+    "path": "/Applications/Microsoft Teams.app"
+  },
+  {
+    "id": "com.apple.TV",
+    "name": "TV",
+    "path": "/System/Applications/TV.app"
+  },
+  {
+    "id": "com.apple.Home",
+    "name": "Home",
+    "path": "/System/Applications/Home.app"
+  },
+  {
+    "id": "com.apple.findmy",
+    "name": "Find My",
+    "path": "/System/Applications/FindMy.app"
+  },
+  {
+    "id": "com.apple.DiskUtility",
+    "name": "Disk Utility",
+    "path": "/System/Applications/Utilities/Disk Utility.app"
+  },
+  {
+    "id": "com.apple.campo",
+    "name": "Siri",
+    "path": "/System/Applications/Siri AI.app"
+  },
+  {
+    "id": "com.openai.codex",
+    "name": "ChatGPT",
+    "path": "/Applications/ChatGPT.app"
+  }
+]

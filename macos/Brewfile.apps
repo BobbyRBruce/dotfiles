@@ -1,0 +1,18 @@
+# Desktop applications and system packages
+cask "basictex"
+cask "chatgpt"
+cask "codex"
+cask "copilot-cli"
+cask "docker-desktop"
+cask "microsoft-auto-update"
+cask "microsoft-teams"
+cask "raspberry-pi-imager"
+cask "steam"
+cask "transmission"
+cask "xquartz"
+cask "zoom"
+cask "box-drive" unless File.directory?("/Applications/Box.app")
+cask "carbon-copy-cloner" unless File.directory?("/Applications/Carbon Copy Cloner.app")
+cask "google-chrome" unless File.directory?("/Applications/Google Chrome.app")
+cask "microsoft-azure-storage-explorer" unless File.directory?("/Applications/Microsoft Azure Storage Explorer.app")
+cask "ollama-app" unless File.directory?("/Applications/Ollama.app")

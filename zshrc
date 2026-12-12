@@ -35,8 +35,6 @@ plugins=(
     gh
     git-auto-fetch
     macos
-    mongocli
-    systemd
     command-not-found
     history
     brew
@@ -46,14 +44,10 @@ plugins=(
 typeset -U path fpath
 [[ -d "$HOME/.docker/completions" ]] && fpath=("$HOME/.docker/completions" $fpath)
 
-# Set up Homebrew before plugins such as gh check for their commands.
-for brew_bin in "${HOMEBREW_PREFIX:-/opt/homebrew}/bin/brew" /usr/local/bin/brew; do
-    if [[ -x "$brew_bin" ]]; then
-        eval "$("$brew_bin" shellenv zsh)"
-        break
-    fi
-done
-unset brew_bin
+# Reuse the managed paths without sourcing an unrelated login profile.
+if [[ ( ! -o login || -z "$HOMEBREW_PREFIX" ) && -r "${${(%):-%x}:A:h}/zprofile" ]]; then
+    source "${${(%):-%x}:A:h}/zprofile"
+fi
 
 if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
     source "$ZSH/oh-my-zsh.sh"

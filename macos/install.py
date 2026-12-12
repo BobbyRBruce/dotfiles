@@ -1,4 +1,4 @@
-"""Set up a Mac with just the Python included in the Command Line Tools."""
+"""Set up a Mac using the Python supplied with Command Line Tools."""
 
 import argparse
 import json
@@ -9,6 +9,8 @@ import shlex
 import shutil
 import subprocess
 import sys
+
+import preferences
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path.home()
@@ -21,184 +23,327 @@ LINKS = {
     ".bin/git-upstream-sync": "git-upstream-sync",
     ".gitignore": "gitignore",
     ".vimrc": "vimrc",
+    ".zprofile": "zprofile",
     ".zshenv": "zshenv",
     ".zshrc": "zshrc",
+}
+BUNDLES = {
+    "dev": "macos/Brewfile.dev",
+    "apps": "macos/Brewfile.apps",
+    "media": "macos/Brewfile.media",
+    "app_store": "macos/Brewfile.mas",
+    "vscode": "macos/Brewfile.vscode",
 }
 
 
 def arguments():
     parser = argparse.ArgumentParser(prog="./install", description=__doc__)
-    parser.add_argument(
-        "--dry-run", action="store_true", help="preview without writes or downloads"
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--dry-run", action="store_true", help="preview without installing"
+    )
+    mode.add_argument(
+        "--check", action="store_true", help="report drift and return 1 if incomplete"
     )
     parser.add_argument(
-        "--files-only",
-        action="store_true",
-        help="offline, skip software and preferences",
+        "--restore", type=Path, metavar="BACKUP", help="restore preferences only"
     )
     parser.add_argument(
-        "--app-store", action="store_true", help="include App Store purchases and Xcode"
+        "--files-only", action="store_true", help="offline configuration only"
     )
     parser.add_argument(
-        "--vscode", action="store_true", help="include VS Code, extensions and settings"
+        "--dev", action="store_true", help="developer tools and libraries"
     )
     parser.add_argument(
-        "--python", action="store_true", help="include document and transcription venv"
+        "--apps", action="store_true", help="desktop apps and system packages"
     )
     parser.add_argument(
-        "--defaults", action="store_true", help="write selected macOS preferences"
+        "--media", action="store_true", help="media and transcription tools"
     )
     parser.add_argument(
-        "--all", action="store_true", help="include every optional step above"
+        "--app-store", action="store_true", help="App Store purchases and Xcode"
+    )
+    parser.add_argument(
+        "--vscode", action="store_true", help="VS Code, extensions and settings"
+    )
+    parser.add_argument(
+        "--python", action="store_true", help="document and transcription venv"
+    )
+    parser.add_argument(
+        "--defaults", action="store_true", help="back up and set macOS preferences"
+    )
+    parser.add_argument(
+        "--all", action="store_true", help="include every optional group"
     )
     args = parser.parse_args()
+    groups = [*BUNDLES, "python", "defaults"]
     if args.all:
-        args.app_store = args.vscode = args.python = args.defaults = True
-    if args.files_only and (
-        args.app_store or args.vscode or args.python or args.defaults
-    ):
-        parser.error("--files-only can only be combined with --dry-run")
+        for group in groups:
+            setattr(args, group, True)
+    if (args.files_only or args.restore) and any(getattr(args, g) for g in groups):
+        parser.error(
+            "--files-only and --restore cannot be combined with install groups"
+        )
+    if args.restore and (args.check or args.files_only):
+        parser.error("--restore only accepts --dry-run")
     return args
 
 
-def available(dest):
-    # A previous Dotbot install may link whole directories back into Git.
-    for parent in dest.relative_to(HOME).parents:
-        directory = HOME / parent
-        if directory == HOME:
-            continue
-        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
-            print(f"Skip {dest} (check parent {directory})")
-            return False
-    if dest.is_symlink() or dest.exists():
-        print(f"Keep {dest}")
-        return False
-    return True
+def blocked_parent(dest):
+    for part in dest.relative_to(HOME).parents:
+        parent = HOME / part
+        if parent != HOME and (
+            parent.is_symlink() or (parent.exists() and not parent.is_dir())
+        ):
+            return parent
+    return None
 
 
-def install_files(prefix, args):
-    def seed(relative, contents):
-        dest = HOME / relative
-        if available(dest):
-            print(f"Create {dest}")
-            if not args.dry_run:
-                dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                with dest.open("x") as stream:
-                    stream.write(contents)
-
-    for relative, filename in LINKS.items():
-        source = ROOT / filename
-        if not source.is_file():
-            raise FileNotFoundError(source)
-        dest = HOME / relative
-        if available(dest):
-            print(f"Link {dest} -> {source}")
-            if not args.dry_run:
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.symlink_to(source)
-
-    # Applications may rewrite these files. Keep local changes out of Git.
-    seed(".config/gh/config.yml", (ROOT / "gh/config.yml").read_text())
-    seed(".ssh/config", (ROOT / "ssh-config").read_text())
-    git = (
-        (ROOT / "gitconfig")
+def files(prefix, args):
+    seeds = {
+        ".config/gh/config.yml": (ROOT / "gh/config.yml").read_text(),
+        ".ssh/config": (ROOT / "ssh-config").read_text(),
+        ".gitconfig": (ROOT / "gitconfig")
         .read_text()
         .replace("/opt/homebrew/bin/gh", f"{prefix}/bin/gh")
-    )
-    seed(".gitconfig", git + "\n[include]\n    path = ~/.gitconfig.local\n")
-    docker = {"cliPluginsExtraDirs": [f"{prefix}/lib/docker/cli-plugins"]}
-    seed(".docker/config.json", json.dumps(docker, indent=2) + "\n")
-
-    # Do not switch an existing keyring to keyboxd or change its agent.
-    gnupg = HOME / ".gnupg"
-    if available(gnupg):
-        for name in ("common.conf", "dirmngr.conf", "gpg.conf", "gpg-agent.conf"):
-            config = (ROOT / "macos" / name).read_text()
-            seed(f".gnupg/{name}", config.replace("@BREW_PREFIX@", str(prefix)))
-
-    if args.vscode:
-        seed(
-            "Library/Application Support/Code/User/settings.json",
-            (ROOT / "macos/settings.json").read_text(),
+        + "\n[include]\n    path = ~/.gitconfig.local\n",
+        ".docker/config.json": json.dumps(
+            {"cliPluginsExtraDirs": [f"{prefix}/lib/docker/cli-plugins"]}, indent=2
         )
+        + "\n",
+    }
+    if args.vscode:
+        seeds["Library/Application Support/Code/User/settings.json"] = (
+            ROOT / "macos/settings.json"
+        ).read_text()
+    # Never switch a preexisting keyring to keyboxd during installation.
+    gnupg = HOME / ".gnupg"
+    if args.check or not (gnupg.exists() or gnupg.is_symlink()):
+        for name in ("common.conf", "dirmngr.conf", "gpg.conf", "gpg-agent.conf"):
+            contents = (ROOT / "macos" / name).read_text()
+            seeds[f".gnupg/{name}"] = contents.replace("@BREW_PREFIX@", str(prefix))
+
+    differences = []
+    for relative in [*LINKS, *seeds]:
+        dest = HOME / relative
+        source = ROOT / LINKS[relative] if relative in LINKS else None
+        if source and not source.is_file():
+            raise FileNotFoundError(source)
+        parent = blocked_parent(dest)
+        if parent:
+            differences.append(f"Blocked by {parent}: {dest}")
+        elif dest.is_symlink() or dest.exists():
+            if source:
+                if (
+                    not dest.is_symlink()
+                    or not dest.is_file()
+                    or not dest.samefile(source)
+                ):
+                    differences.append(f"Different or broken link: {dest}")
+            elif (
+                dest.is_symlink()
+                and relative in (".gitconfig", ".ssh/config")
+                and dest.is_file()
+                and dest.samefile(
+                    ROOT
+                    / {".gitconfig": "gitconfig", ".ssh/config": "ssh-config"}[relative]
+                )
+            ):
+                print(
+                    f"Legacy link into checkout: {dest}. Local edits also change tracked files."
+                )
+            elif dest.is_symlink() or not dest.is_file():
+                differences.append(f"Expected a private file: {dest}")
+            elif args.check:
+                if relative == ".docker/config.json":
+                    # Ignore sign-in and context data added by Docker Desktop.
+                    dirs = json.loads(dest.read_bytes()).get("cliPluginsExtraDirs", [])
+                    if f"{prefix}/lib/docker/cli-plugins" not in dirs:
+                        differences.append(f"Buildx plugin path missing: {dest}")
+                elif dest.read_bytes().strip() != seeds[relative].encode().strip():
+                    differences.append(f"Local copy differs: {dest}")
+        elif args.check:
+            differences.append(f"Missing: {dest}")
+        else:
+            print(f"Link {dest} -> {source}" if source else f"Create {dest}")
+            if not args.dry_run:
+                dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                if source:
+                    dest.symlink_to(source)
+                else:
+                    with dest.open("x") as stream:
+                        stream.write(seeds[relative])
+    for line in differences:
+        print(line if args.check else "Preserving existing configuration. " + line)
+    if differences and args.check:
+        raise ValueError(f"{len(differences)} configuration differences")
+
+
+def locate_brew():
+    native = Path("/opt/homebrew" if platform.machine() == "arm64" else "/usr/local")
+    candidates = [
+        native / "bin/brew",
+        Path("/opt/homebrew/bin/brew"),
+        Path("/usr/local/bin/brew"),
+    ]
+    return Path(
+        shutil.which("brew")
+        or next((p for p in candidates if p.is_file()), candidates[0])
+    )
+
+
+def python_env(prefix, args, run):
+    venv = HOME / ".venvs/dotfiles"
+    if blocked_parent(venv) or venv.is_symlink():
+        raise ValueError(f"Refusing linked environment: {venv}")
+    python = venv / "bin/python"
+    if args.check:
+        if not python.is_file() or not (venv / "pyvenv.cfg").is_file():
+            raise ValueError(f"Missing environment: {venv}")
+        version = subprocess.check_output([python, "-B", "--version"], text=True)
+        if not version.startswith("Python 3.14."):
+            raise ValueError(f"Expected Python 3.14, found {version.strip()}")
+        packages = json.loads(
+            subprocess.check_output(
+                [
+                    python,
+                    "-B",
+                    "-m",
+                    "pip",
+                    "--disable-pip-version-check",
+                    "list",
+                    "--format=json",
+                ]
+            )
+        )
+        installed = {pkg["name"].lower().replace("_", "-") for pkg in packages}
+        missing = []
+        for line in (ROOT / "macos/requirements.txt").read_text().splitlines():
+            name, _, marker = line.partition(";")
+            if (
+                not name
+                or name.startswith("#")
+                or (marker and platform.machine() != "arm64")
+            ):
+                continue
+            if name.strip().lower() not in installed:
+                missing.append(name.strip())
+        if missing:
+            raise ValueError("Missing Python packages: " + ", ".join(missing))
+        run(python, "-B", "-m", "pip", "check")
+    else:
+        if not venv.exists():
+            interpreter = prefix / "bin/python3.14"
+            if not interpreter.is_file():
+                run(prefix / "bin/brew", "install", "python@3.14")
+            run(interpreter, "-m", "venv", venv)
+        elif not (venv / "pyvenv.cfg").is_file() or not python.is_file():
+            raise ValueError(f"Expected a virtual environment at {venv}")
+        run(python, "-m", "pip", "install", "-r", "macos/requirements.txt")
 
 
 def main():
     args = arguments()
     if platform.system() != "Darwin" or os.geteuid() == 0:
         sys.exit("Run this as your normal macOS user.")
+    if args.restore:
+        preferences.restore(args.restore.expanduser(), args.dry_run)
+        return
     os.chdir(ROOT)
+    if args.check:
+        os.environ.update(
+            HOMEBREW_NO_AUTO_UPDATE="1",
+            HOMEBREW_NO_ANALYTICS="1",
+            PIP_DISABLE_PIP_VERSION_CHECK="1",
+        )
+    failures = []
+
+    def attempt(name, action, *params):
+        try:
+            action(*params)
+        except (OSError, subprocess.CalledProcessError, ValueError) as error:
+            print(f"{name}: {error}", file=sys.stderr)
+            failures.append(name)
 
     def run(*command):
         print("+", shlex.join(map(str, command)), flush=True)
         if not args.dry_run:
             subprocess.run(command, check=True)
 
-    default = Path("/opt/homebrew" if platform.machine() == "arm64" else "/usr/local")
-    brew = shutil.which("brew")
-    if not brew:
-        candidates = [
-            default / "bin/brew",
-            Path("/opt/homebrew/bin/brew"),
-            Path("/usr/local/bin/brew"),
-        ]
-        brew = next((f for f in candidates if f.is_file()), candidates[0])
-    prefix = Path(brew).parent.parent
-    if not args.files_only and not Path(brew).is_file():
-        run("/bin/bash", "brew-install.sh")
-    if not args.files_only and not args.dry_run:
-        prefix = Path(subprocess.check_output([brew, "--prefix"], text=True).strip())
+    brew = locate_brew()
+    if not brew.is_file() and not (args.files_only or args.check):
+        attempt("Homebrew bootstrap", run, "/bin/bash", "brew-install.sh")
+    prefix = brew.parent.parent
     os.environ["PATH"] = f"{prefix}/bin:{prefix}/sbin:" + os.environ["PATH"]
 
-    # Restrict newly created configuration files without changing package modes.
     old_mask = os.umask(0o077)
     try:
-        install_files(prefix, args)
+        attempt("files", files, prefix, args)
     finally:
         os.umask(old_mask)
-    if args.files_only:
-        return
 
-    omz = HOME / ".oh-my-zsh"
-    if available(omz):
-        run("git", "clone", "--depth=1", "https://github.com/ohmyzsh/ohmyzsh.git", omz)
+    if not args.files_only:
+        omz = HOME / ".oh-my-zsh"
+        if not (omz / "oh-my-zsh.sh").is_file():
+            if args.check or omz.exists() or omz.is_symlink():
+                print(f"Missing or incomplete Oh My Zsh: {omz}")
+                failures.append("Oh My Zsh")
+            else:
+                attempt(
+                    "Oh My Zsh",
+                    run,
+                    "git",
+                    "clone",
+                    "--depth=1",
+                    "https://github.com/ohmyzsh/ohmyzsh.git",
+                    omz,
+                )
+        if not brew.is_file() and not args.dry_run:
+            print("Homebrew missing. Cannot process package groups.")
+            failures.append("Homebrew")
+        else:
+            action = "check" if args.check else "install"
+            for group, filename in {"base": "Brewfile", **BUNDLES}.items():
+                if group == "base" or getattr(args, group):
+                    attempt(
+                        group,
+                        run,
+                        brew,
+                        "bundle",
+                        action,
+                        "--no-upgrade",
+                        "--verbose",
+                        f"--file={filename}",
+                    )
+        if args.python:
+            attempt("python", python_env, prefix, args, run)
+        if args.apps:
+            for app in json.loads((ROOT / "macos/manual-apps.json").read_text()):
+                if not (Path("/Applications") / app).exists():
+                    print(f"Manual application missing: {app}")
+                    if args.check:
+                        failures.append(app)
+        if args.defaults:
 
-    def bundle(file):
-        run(brew, "bundle", "install", "--no-upgrade", f"--file={file}")
+            def settings():
+                print(
+                    "Preferences: Finder, Dock, Terminal, shortcuts and global settings"
+                )
+                if preferences.configure(args.check, args.dry_run) and args.check:
+                    raise ValueError("Preference differences found")
 
-    bundle("Brewfile")
-    if args.defaults:
-        run("/bin/bash", "macos/preferences.sh")
+            attempt("preferences", settings)
 
-    # Let each optional bundle run even if an app is no longer available.
-    failed = []
-    for enabled, filename in [
-        (args.app_store, "macos/Brewfile.mas"),
-        (args.vscode, "macos/Brewfile.vscode"),
-    ]:
-        if enabled:
-            try:
-                bundle(filename)
-            except subprocess.CalledProcessError:
-                failed.append(filename)
-    if args.python:
-        venv = HOME / ".venvs/dotfiles"
-        if available(venv):
-            run(prefix / "bin/python3.14", "-m", "venv", venv)
-        elif (
-            venv.parent.is_symlink()
-            or venv.is_symlink()
-            or not (venv / "pyvenv.cfg").is_file()
-        ):
-            sys.exit(f"Expected a virtual environment at {venv}")
-        run(venv / "bin/python", "-m", "pip", "install", "-r", "macos/requirements.txt")
-    if failed:
-        sys.exit("Review the errors above and retry: " + ", ".join(failed))
-    print("Open a new shell. See README.md for authentication and signing.")
+    if failures:
+        sys.exit("Incomplete groups: " + ", ".join(failures))
+    if args.check:
+        print("Selected checks passed.")
+    elif not args.dry_run:
+        print("See README.md for authentication and signing.")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

@@ -20,17 +20,13 @@
 [apply]
     whitespace = fix
 [core]
-    excludesfiles = ~/.gitignore
+    excludesFile = ~/.gitignore
     editor = "vim"
     pager = "less -FX"
 [oh-my-zsh]
 	git-commit-alias = dd4be1b6fb9973d63eba334d8bd92b3da30b3e72
 [commit]
 	gpgsign = true
-[clean]
-	requireForce = false
-[blame]
-    ignoreRevsFile = .git-blame-ignore-revs
 [credential "https://github.com"]
 	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential

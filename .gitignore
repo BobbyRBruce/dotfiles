@@ -1,3 +1,10 @@
 .DS_Store
 Brewfile.lock.json
 gnupg
+/gh/hosts.yml
+/gh-copilot/
+/openclaw/
+/keys/
+/pip.conf
+*.swp
+__pycache__/

@@ -1,0 +1,7 @@
+{
+  "CH34xVCPDriver.app": "WCH USB serial driver. Install only for the corresponding hardware.",
+  "CHIRP.app": "CHIRP desktop application.",
+  "Channels.app": "Channels desktop application.",
+  "Discord.app": "Discord desktop client.",
+  "GPG Keychain.app": "GPG Suite GUI. The base group already includes GnuPG and pinentry."
+}

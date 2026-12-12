@@ -1,0 +1,10 @@
+# Media and local transcription
+brew "feh"
+brew "ffmpeg"
+brew "gpac"
+brew "jpeg-xl"
+brew "openai-whisper"
+brew "yt-dlp"
+cask "handbrake-app"
+cask "vlc"
+cask "4k-video-downloader+" unless File.directory?("/Applications/4K Video Downloader+.app")

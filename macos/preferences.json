@@ -1,0 +1,140 @@
+{
+  "NSGlobalDomain": {
+    "AppleICUForce24HourTime": true,
+    "AppleKeyboardUIMode": 2,
+    "AppleShowScrollBars": "Always",
+    "InitialKeyRepeat": 25,
+    "KeyRepeat": 2,
+    "NSAutomaticCapitalizationEnabled": false,
+    "NSAutomaticDashSubstitutionEnabled": true,
+    "NSAutomaticPeriodSubstitutionEnabled": false,
+    "NSAutomaticQuoteSubstitutionEnabled": true,
+    "NSAutomaticSpellingCorrectionEnabled": true,
+    "com.apple.mouse.scaling": 2.5,
+    "com.apple.swipescrolldirection": true
+  },
+  "com.apple.dock": {
+    "autohide": false,
+    "expose-group-apps": false,
+    "largesize": 31.0,
+    "magnification": true,
+    "minimize-to-application": true,
+    "show-process-indicators": true,
+    "show-recents": false,
+    "tilesize": 50.0,
+    "wvous-br-corner": 14
+  },
+  "com.apple.finder": {
+    "FXDefaultSearchScope": "SCev",
+    "FXPreferredViewStyle": "Nlsv",
+    "NewWindowTarget": "PfHm",
+    "ShowExternalHardDrivesOnDesktop": true,
+    "ShowHardDrivesOnDesktop": false,
+    "ShowMountedServersOnDesktop": false,
+    "ShowPathbar": false,
+    "ShowRemovableMediaOnDesktop": true,
+    "ShowSidebar": true,
+    "ShowStatusBar": false,
+    "SidebarDevicesSectionDisclosedState": true,
+    "SidebarPlacesSectionDisclosedState": true,
+    "SidebarTagsSctionDisclosedState": false,
+    "SidebarWidth": 160.0,
+    "SidebarWidth2": 328.0,
+    "SidebariCloudDriveSectionDisclosedState": true
+  },
+  "com.apple.symbolichotkeys": {
+    "AppleSymbolicHotKeys": {
+      "15": {
+        "enabled": false
+      },
+      "16": {
+        "enabled": false
+      },
+      "164": {
+        "enabled": true,
+        "value": {
+          "parameters": [
+            8388608,
+            4286578687
+          ],
+          "type": "modifier"
+        }
+      },
+      "17": {
+        "enabled": false
+      },
+      "176": {
+        "enabled": true,
+        "value": {
+          "parameters": [
+            32,
+            54,
+            1048592
+          ],
+          "type": "SAE1.0"
+        }
+      },
+      "18": {
+        "enabled": false
+      },
+      "19": {
+        "enabled": false
+      },
+      "20": {
+        "enabled": false
+      },
+      "21": {
+        "enabled": false
+      },
+      "22": {
+        "enabled": false
+      },
+      "23": {
+        "enabled": false
+      },
+      "24": {
+        "enabled": false
+      },
+      "25": {
+        "enabled": false
+      },
+      "26": {
+        "enabled": false
+      },
+      "60": {
+        "enabled": false,
+        "value": {
+          "parameters": [
+            32,
+            49,
+            262144
+          ],
+          "type": "standard"
+        }
+      },
+      "61": {
+        "enabled": false,
+        "value": {
+          "parameters": [
+            32,
+            49,
+            786432
+          ],
+          "type": "standard"
+        }
+      },
+      "79": {
+        "enabled": true
+      },
+      "80": {
+        "enabled": true
+      },
+      "81": {
+        "enabled": true
+      },
+      "82": {
+        "enabled": true
+      }
+    }
+  }
+}
