@@ -1,0 +1,14 @@
+# User-installed document and search tools
+ddgs
+duckduckgo-search
+pymupdf
+pypdf
+PyPDF2
+python-pptx
+PyYAML
+reportlab
+
+# Local transcription
+faster-whisper
+mlx-whisper ; platform_machine == "arm64"
+openai-whisper

@@ -10,7 +10,7 @@ ZSH_THEME="eastwood"
 # Update the autoupdater automatically, without asking.
 zstyle ':omz:update' mode auto
 
-# Autoudate frequency
+# Autoupdate frequency
 zstyle ':omz:update' frequency 7
 
 # Uncomment the following line if pasting URLs and other text is messed up.
@@ -42,49 +42,45 @@ plugins=(
     brew
     z
 )
-source $ZSH/oh-my-zsh.sh
 
-# Setup Homrbrew if available.
-if [[ -v HOMEBREW_PREFIX ]]
-then
-   # Ensures that headers and libraries installed via homebrew are set to CPATH
-  # and LIBRARY PATH.
-  export CPATH="$HOMEBREW_PREFIX/include:$CPATH"
-  export LIBRARY_PATH="$HOMEBREW_PREFIX/lib:$LIBRARY_PATH"
+typeset -U path fpath
+[[ -d "$HOME/.docker/completions" ]] && fpath=("$HOME/.docker/completions" $fpath)
 
-  # [NOT REQUIRED] Maps `python` to `python3`, `pip` to `pip3`, etc.
-  export PATH=$HOMEBREW_PREFIX/opt/python3/libexec/bin:$PATH
+# Set up Homebrew before plugins such as gh check for their commands.
+for brew_bin in "${HOMEBREW_PREFIX:-/opt/homebrew}/bin/brew" /usr/local/bin/brew; do
+    if [[ -x "$brew_bin" ]]; then
+        eval "$("$brew_bin" shellenv zsh)"
+        break
+    fi
+done
+unset brew_bin
 
-  # Add the Homebrew LLVM to the PATH, LIBRARY_PATH, INCLUDE_PATH
-  # We ensure these are at the beginning of the path so it takes
-  # priority over any other LLVM installs on the system.
-  export PATH="$HOMEBREW_PREFIX/opt/llvm/bin:$PATH"
-  export LIBRARY_PATH="$HOMEBREW_PREFIX/opt/llvm/lib:$LIBRARY_PATH"
-  export INCLUDE_PATH="$HOMEBREW_PREFIX/opt/llvm/include:$INCLUDE_PATH"
-
-  # Sets the Homebrew LLVM stdlib and inc. files to the default via LDFLAGS and
-  # CPPFLAGS.
-  export LDFLAGS="-L${HOMEBREW_PREFIX}/opt/llvm/lib"
-  export CPPFLAGS="-I${HOMEBREW_PREFIX}/opt/llvm/include"
- # Sets up the brew shell env (allows for brew-related auto-completion).
-  eval "$(${HOMEBREW_PREFIX}/bin/brew shellenv)"
-  export PATH="/opt/homebrew/opt/trash/bin:$PATH"
+if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+    source "$ZSH/oh-my-zsh.sh"
+else
+    autoload -Uz compinit
+    compinit
 fi
 
-# Added to enable Docker CLI completions.
-fpath=(/Users/bobbyrbruce/.docker/completions $fpath)
+if [[ -n "$HOMEBREW_PREFIX" ]]; then
+    export HOMEBREW_NO_ENV_HINTS=1
+    export CPATH="$HOMEBREW_PREFIX/include${CPATH:+:$CPATH}"
+    export LIBRARY_PATH="$HOMEBREW_PREFIX/lib${LIBRARY_PATH:+:$LIBRARY_PATH}"
+    path=("$HOMEBREW_PREFIX/opt/trash/bin" "$HOMEBREW_PREFIX/opt/python3/libexec/bin" $path)
 
-# Adds the ~/.bin directory to the PATH.
-export PATH="$HOME/.bin:$PATH"
-
-# Add NPM to path
-export PATH="$HOME/.npm-global/bin:$PATH"
-
-# OpenClaw Completion
-export PATH="/Library/TeX/texbin:$PATH"
-if [ -f  "/Users/bobbyrbruce/.openclaw/completions/openclaw.zsh" ]; then
-    source "/Users/bobbyrbruce/.openclaw/completions/openclaw.zsh"
+    # Keep the system compiler when only versioned LLVM formulae are installed.
+    if [[ -d "$HOMEBREW_PREFIX/opt/llvm" ]]; then
+        path=("$HOMEBREW_PREFIX/opt/llvm/bin" $path)
+        export LIBRARY_PATH="$HOMEBREW_PREFIX/opt/llvm/lib:$LIBRARY_PATH"
+        export INCLUDE_PATH="$HOMEBREW_PREFIX/opt/llvm/include${INCLUDE_PATH:+:$INCLUDE_PATH}"
+        export LDFLAGS="-L$HOMEBREW_PREFIX/opt/llvm/lib ${LDFLAGS:-}"
+        export CPPFLAGS="-I$HOMEBREW_PREFIX/opt/llvm/include ${CPPFLAGS:-}"
+    fi
 fi
 
-autoload -Uz compinit
-compinit
+# macOS path_helper moves the compiler wrappers from .zshenv behind /usr/bin.
+if [[ -n "$HOMEBREW_PREFIX" && ":${PATH}:" == *":$HOMEBREW_PREFIX/opt/ccache/libexec:"* ]]; then
+    path=("$HOMEBREW_PREFIX/opt/ccache/libexec" $path)
+fi
+path=("$HOME/.bin" $path "$HOME/.docker/bin")
+[[ ! -r "$HOME/.zshrc.local" ]] || source "$HOME/.zshrc.local"

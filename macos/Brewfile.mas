@@ -1,0 +1,27 @@
+# Sign in to the App Store first. Xcode is a large download.
+brew "mas"
+mas "AdBlock", id: 1402042596
+mas "Amphetamine", id: 937984704
+mas "DaisyDisk", id: 411643860
+mas "Developer", id: 640199958
+mas "Discovery", id: 1381004916
+mas "IOBrowser", id: 6444616879
+mas "Keynote", id: 361285480
+mas "Microsoft Excel", id: 462058435
+mas "Microsoft OneNote", id: 784801555
+mas "Microsoft Outlook", id: 985367838
+mas "Microsoft PowerPoint", id: 462062816
+mas "Microsoft Word", id: 462054704
+mas "Numbers", id: 361304891
+mas "OneDrive", id: 823766827
+mas "Pages", id: 361309726
+mas "Prime Video", id: 545519333
+mas "Speedtest", id: 1153157709
+mas "Tailscale", id: 1475387142
+mas "Wayback Machine", id: 1472432422
+mas "Xcode", id: 497799835
+
+# Older iWork versions also present here. Availability depends on purchase history.
+# mas "Keynote", id: 409183694
+# mas "Numbers", id: 409203825
+# mas "Pages", id: 409201541

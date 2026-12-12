@@ -1,16 +1,16 @@
-GPG_TTY=$(tty)
-export GPG_TTY
+for brew_bin in "${HOMEBREW_PREFIX:-/opt/homebrew}/bin/brew" /usr/local/bin/brew; do
+    if [ -x "$brew_bin" ]; then
+        eval "$("$brew_bin" shellenv bash)"
+        break
+    fi
+done
+unset brew_bin
 
-# Updates PATH for the Google Cloud SDK.
-if [ -f "$HOME/.bin/google-cloud-sdk/path.zsh.inc" ]
-then
-    . "$HOME/.bin/google-cloud-sdk/path.zsh.inc"
-fi
+export PATH="$PATH:$HOME/.docker/bin"
 
-# The next line enables shell command completion for gcloud.
-if [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]
-then
-    . "$HOME/google-cloud-sdk/completion.zsh.inc"
+if [ -t 0 ]; then
+    GPG_TTY=$(tty)
+    export GPG_TTY
 fi
 
 # Add the ~/.bin to the path.

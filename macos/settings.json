@@ -1,0 +1,156 @@
+{
+  "[python]": {
+    "editor.formatOnType": true
+  },
+  "cSpell.userWords": [
+    "absdirpath",
+    "autofix",
+    "autoupdate",
+    "buildx",
+    "cachehierarchies",
+    "Dockerfiles",
+    "dramsys",
+    "hypercall",
+    "hypercalls",
+    "isas",
+    "isort",
+    "MESI",
+    "multiplatform",
+    "multisim",
+    "nproc",
+    "opencontainers",
+    "pyfdt",
+    "pyunit",
+    "pyupgrade",
+    "riscv",
+    "scons",
+    "SIGUSR",
+    "stdlib",
+    "systemc",
+    "testlib",
+    "unittests",
+    "workdir",
+    "yamlfmt"
+  ],
+  "chat.checkpoints.showFileChanges": true,
+  "chat.disableAIFeatures": true,
+  "chat.todoListTool.enabled": true,
+  "chatgpt.composerEnterBehavior": "cmdIfMultiline",
+  "chatgpt.followUpQueueMode": "steer",
+  "chatgpt.openOnStartup": true,
+  "cmake.configureOnOpen": false,
+  "cmake.pinnedCommands": [
+    "workbench.action.tasks.configureTaskRunner",
+    "workbench.action.tasks.runTask"
+  ],
+  "cmake.showConfigureWithDebuggerNotification": false,
+  "cmake.showOptionsMovedNotification": false,
+  "containers.containerClient": "com.microsoft.visualstudio.containers.docker",
+  "cpp-devtools.enableCppCodeEditingTools": true,
+  "diffEditor.ignoreTrimWhitespace": false,
+  "editor.accessibilitySupport": "off",
+  "editor.detectIndentation": false,
+  "editor.inlineSuggest.enabled": true,
+  "editor.minimap.enabled": false,
+  "editor.renderWhitespace": "all",
+  "editor.rulers": [
+    79
+  ],
+  "explorer.confirmDelete": false,
+  "files.autoSave": "afterDelay",
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "gitblame.extendedHoverInformation": "inline-status",
+  "gitblame.ignoreWhitespace": true,
+  "gitblame.inlineMessageEnabled": true,
+  "gitblame.inlineMessageFormat": "${author.name} (${time.ago}) ${commit.summary}",
+  "gitblame.parallelBlames": 4,
+  "gitblame.remoteName": "upstream",
+  "gitblame.statusBarMessageClickAction": "Open tool URL",
+  "gitblame.statusBarMessageFormat": "Blame ${author.name} (${time.ago}) ${commit.summary}",
+  "github.copilot.chat.agent.thinkingTool": true,
+  "github.copilot.chat.codesearch.enabled": true,
+  "github.copilot.chat.editor.temporalContext.enabled": true,
+  "github.copilot.chat.edits.temporalContext.enabled": true,
+  "github.copilot.editor.enableAutoCompletions": true,
+  "github.copilot.enable": {
+    "*": true,
+    "markdown": true,
+    "plaintext": true,
+    "python": true,
+    "scminput": false
+  },
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "githubIssues.createInsertFormat": "url",
+  "githubIssues.queries": [
+    {},
+    {
+      "groupBy": [
+        "milestone"
+      ],
+      "label": "My Issues",
+      "query": "is:open assignee:${user} repo:${owner}/${repository}"
+    },
+    {
+      "label": "Created Issues",
+      "query": "author:${user} state:open repo:${owner}/${repository} sort:created-desc"
+    },
+    {
+      "label": "Recent Issues",
+      "query": "state:open repo:${owner}/${repository} sort:updated-desc"
+    }
+  ],
+  "githubIssues.workingBaseBranch": "defaultBranch",
+  "githubLocalActions.dockerDesktopPath": "/Applications/Docker.app",
+  "githubPullRequests.commentExpandState": "collapseAll",
+  "githubPullRequests.createDefaultBaseBranch": "repositoryDefault",
+  "githubPullRequests.createOnPublishBranch": "never",
+  "githubPullRequests.defaultCommentType": "review",
+  "githubPullRequests.overrideDefaultBranch": "develop",
+  "githubPullRequests.pullRequestDescription": "commit",
+  "githubPullRequests.pushBranch": "always",
+  "githubPullRequests.showPullRequestNumberInTree": true,
+  "githubPullRequests.terminalLinksHandler": "github",
+  "githubPullRequests.useReviewMode": "auto",
+  "githubRepositories.indexing.cacheSizeLimit": 500,
+  "githubRepositories.indexing.verboseDownloadNotification": false,
+  "hediet.vscode-drawio.resizeImages": null,
+  "inlineChat.lineEmptyHint": true,
+  "latex-workshop.latex.clean.subfolder.enabled": true,
+  "latex-workshop.latex.outDir": "build",
+  "markdown-pdf.convertOnSave": true,
+  "markdown-pdf.outputDirectoryRelativePathFile": true,
+  "markdownlint.config": {
+    "blanks-around-headings": false
+  },
+  "python.analysis.typeCheckingMode": "standard",
+  "python.testing.cwd": "",
+  "python.testing.unittestEnabled": true,
+  "redhat.telemetry.enabled": true,
+  "remote.tunnels.alwaysUpdateCLI": true,
+  "remoteHub.gitProtocol": "ssh",
+  "settingsSync.ignoredExtensions": [
+    "github.vscode-pull-request-github"
+  ],
+  "settingsSync.ignoredSettings": [],
+  "task.quickOpen.showAll": true,
+  "terminal.integrated.automationProfile.osx": {},
+  "terminal.integrated.defaultProfile.osx": "zsh",
+  "update.showReleaseNotes": false,
+  "window.newWindowProfile": "Default",
+  "workbench.colorTheme": "Visual Studio Light",
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.terminal": "default",
+    "git-rebase-todo": "default"
+  },
+  "workbench.startupEditor": "none",
+  "yaml.disableSchemaDetection": [
+    "**/.github/workflows/*.yml",
+    "**/.github/workflows/*.yaml",
+    "**/.gitea/workflows/*.yml",
+    "**/.gitea/workflows/*.yaml",
+    "**/.forgejo/workflows/*.yml",
+    "**/.forgejo/workflows/*.yaml"
+  ]
+}

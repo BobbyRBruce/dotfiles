@@ -1,0 +1,52 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Fast-forward a local branch from upstream, optionally updating a fork.
+set -eu
+
+usage() {
+    echo "Usage: git-upstream-sync [-b branch] [-u upstream] [-p] [-o origin]"
+    echo "Defaults to the current branch. Use -p to push to origin after syncing."
+}
+
+upstream=upstream
+origin=origin
+branch=
+push=no
+while getopts "b:po:u:h" opt; do
+    case "$opt" in
+        b) branch=$OPTARG ;;
+        p) push=yes ;;
+        o) origin=$OPTARG ;;
+        u) upstream=$OPTARG ;;
+        h) usage; exit 0 ;;
+        *) usage >&2; exit 1 ;;
+    esac
+done
+
+current=$(git symbolic-ref --short HEAD)
+branch=${branch:-$current}
+git check-ref-format --branch "$branch" >/dev/null
+if ! git diff-index --quiet HEAD --; then
+    echo "The current branch has uncommitted changes." >&2
+    exit 1
+fi
+
+git remote get-url -- "$upstream" >/dev/null
+git fetch -- "$upstream"
+ref="refs/remotes/$upstream/$branch"
+git show-ref --verify "$ref" >/dev/null
+
+if [ "$current" != "$branch" ]; then
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+        git switch -q -- "$branch"
+    else
+        git switch -q --no-track -c "$branch" "$ref"
+    fi
+    trap 'git switch -q -- "$current"' EXIT
+fi
+
+git merge --ff-only "$ref"
+if [ "$push" = yes ]; then
+    git remote get-url -- "$origin" >/dev/null
+    git push -- "$origin" "$branch"
+fi
