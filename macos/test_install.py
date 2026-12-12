@@ -37,6 +37,16 @@ class InstallTests(unittest.TestCase):
             check=check,
         )
 
+    def test_rejects_other_platforms_before_setup(self):
+        uname = self.base / "uname"
+        uname.write_text("#!/bin/sh\necho OtherOS\n")
+        uname.chmod(0o755)
+        self.env["PATH"] = str(self.base) + ":" + self.env["PATH"]
+        result = self.install("--files-only", check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("requires macOS", result.stderr)
+        self.assertEqual(list(self.home.iterdir()), [])
+
     def test_preview(self):
         plan = self.install("--all", "--dry-run").stdout
         self.assertIn("Brewfile.vscode", plan)

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 from install import ROOT, BUNDLES
 
@@ -89,6 +90,8 @@ def update(files, items):
 
 
 def main():
+    if sys.platform != "darwin":
+        sys.exit("This setup requires macOS.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--write", action="store_true", help="apply additions after previewing the diff"

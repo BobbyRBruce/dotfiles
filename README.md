@@ -1,5 +1,7 @@
 # Set up my Mac
 
+This repository supports macOS only.
+
 The base install sets up my shells, Vim, Git, GnuPG, GitHub CLI, SSH, Docker
 CLI settings, command-line helpers, Oh My Zsh and 17 Homebrew formulae. The
 other groups are optional. These are my December 2026 Mac mini settings.
@@ -10,8 +12,8 @@ Package versions follow their respective package managers.
 1. Install Apple's Command Line Tools with `xcode-select --install` if needed.
    Finish installation before continuing. This provides Git, Python and Swift.
 2. Extract the Mac archive or clone the repo into a permanent directory such
-   as `~/dotfiles`. The shell files link back to it. macOS does not require
-   submodules. Run the installer as your normal user.
+   as `~/dotfiles`. The shell files link back to it. Run the installer
+   as your normal user.
 3. Sign in to the App Store first if using `--app-store` or `--all`.
 
 ```sh
@@ -92,9 +94,9 @@ Log out and back in for all changes to take effect.
   `gh auth login` and `gh auth status`. New Git copies read overrides from
   `~/.gitconfig.local`. In each clone with a reviewed ignore-revisions file,
   run `git config --local blame.ignoreRevsFile .git-blame-ignore-revs`.
-- Keep GitHub CLI's hosts file outside Git. If migrating from the original
-  Dotbot layout, copy the contents of a linked `~/.config/gh` into a private
-  directory before updating the checkout or removing the link. Preserve
+- Keep GitHub CLI's hosts file outside Git. If `~/.config/gh` still links
+  to an older checkout, copy its contents into a private directory before
+  updating the checkout or removing the link. Preserve
   sign-in state and verify the copy. Remove any old pip link that points to
   the retired global override. No private keys or account state are installed.
 - Check `macos/manual-apps.json` for the applications and hardware driver
@@ -125,6 +127,5 @@ go to dev and new casks to apps. Review the diff, move entries between groups
 and remove obsolete items manually. It never prunes a list based on a
 partially installed Mac.
 
-The non-macOS path still uses Dotbot and dotbot-pip. The Mac archive contains
-only the Mac setup. The test suite uses temporary homes, fake installers and
-a simulated preference store for writes.
+The test suite uses temporary homes, fake installers and a simulated
+preference store for writes.

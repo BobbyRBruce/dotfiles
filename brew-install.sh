@@ -3,6 +3,11 @@
 # SPDX-License-Identifier: MIT
 set -eu
 
+if [[ $(uname -s) != Darwin ]]; then
+    echo "This setup requires macOS." >&2
+    exit 1
+fi
+
 if command -v brew >/dev/null || [[ -x /opt/homebrew/bin/brew || -x /usr/local/bin/brew ]]; then
     exit 0
 fi

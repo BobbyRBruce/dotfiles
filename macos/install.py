@@ -15,7 +15,6 @@ import preferences
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path.home()
 LINKS = {
-    ".bash_logout": "bash_logout",
     ".bash_profile": "bash_profile",
     ".bashrc": "bashrc",
     ".bin/docker-run": "docker-run",
