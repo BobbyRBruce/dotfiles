@@ -49,7 +49,7 @@ same command. For a single package group you can also run, for example,
 
 ## Mac preferences and rollback
 
-Review `macos/preferences.json`, `macos/dock.json` and `macos/Bobby.terminal`
+Review `macos/preferences.json`, `macos/dock.json` and `macos/Basic.terminal`
 before applying `--defaults` or `--all`. The installer sets the following.
 
 - Keyboard repeat, mouse, text input, clock, symbolic shortcuts and the
@@ -81,9 +81,12 @@ Log out and back in for all changes to take effect.
 ## Files and sign-in
 
 - Shell startup files, Vim settings, the global Git ignore file and helpers
-  under `~/.bin` are links. Editing them also changes the checkout.
+  under `~/.local/bin` are links (Vim uses `~/.vim/.vimrc`). Editing them also changes the checkout.
   Zsh loads Homebrew and helper paths for login shells including `zsh -lc`.
-  Put personal interactive overrides in `~/.zshrc.local`.
+  Put personal interactive overrides in `~/.zshrc.local`. On older setups,
+  move the three existing repo-owned helper links from `~/.bin` only if the
+  matching destinations are free; leave unrelated helpers and conflicts alone.
+  Open a fresh shell to pick up the PATH change.
 - New installs make private copies of Git, GitHub CLI, SSH, Docker, GnuPG and
   optional VS Code configuration. Existing files, broken links, symlinked
   parent directories and existing GnuPG directories are preserved. Compare
@@ -115,8 +118,10 @@ Log out and back in for all changes to take effect.
 ```
 
 Checks compare the selected files, links, package lists and optional settings.
-Local customizations may legitimately differ. The full check also expects the
-optional VS Code profile, Python environment and manually installed apps.
+Mac mini baseline: `./install --check --dev --apps --media --app-store --defaults`.
+Its Terminal uses Basic; Bobby.terminal remains an optional profile. VS Code
+and the dedicated Python environment are opt-in recipes, not installed on the
+reference Mac mini. The full check expects both.
 It does not validate credentials or licenses.
 
 The refresh script previews new Homebrew, App Store and extension entries.

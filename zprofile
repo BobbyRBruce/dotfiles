@@ -7,7 +7,7 @@ for brew_bin in "${HOMEBREW_PREFIX:-/opt/homebrew}/bin/brew" /usr/local/bin/brew
     fi
 done
 unset brew_bin
-path=("$HOME/.bin" $path "$HOME/.docker/bin")
+path=("$HOME/.local/bin" $path "$HOME/.docker/bin")
 if [[ -n "$HOMEBREW_PREFIX" && -d "$HOMEBREW_PREFIX/opt/ccache/libexec" ]]; then
     path=("$HOMEBREW_PREFIX/opt/ccache/libexec" $path)
 fi

@@ -16,3 +16,4 @@ cask "carbon-copy-cloner" unless File.directory?("/Applications/Carbon Copy Clon
 cask "google-chrome" unless File.directory?("/Applications/Google Chrome.app")
 cask "microsoft-azure-storage-explorer" unless File.directory?("/Applications/Microsoft Azure Storage Explorer.app")
 cask "ollama-app" unless File.directory?("/Applications/Ollama.app")
+cask "azure-cli"

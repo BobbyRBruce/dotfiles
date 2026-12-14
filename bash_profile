@@ -13,8 +13,8 @@ if [ -t 0 ]; then
     export GPG_TTY
 fi
 
-# Add the ~/.bin to the path.
-export "PATH=$HOME/.bin:$PATH"
+# Add the ~/.local/bin to the path.
+export "PATH=$HOME/.local/bin:$PATH"
 
 # Docker buildx.
 export BUILDX_NO_DEFAULT_ATTESTATIONS=1

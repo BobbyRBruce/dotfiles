@@ -25,7 +25,7 @@ def exchange(action, request):
 def template():
     data = json.loads((HERE / "preferences.json").read_text())
     data[DOCK]["persistent-apps"] = []
-    profile = plistlib.loads((HERE / "Bobby.terminal").read_bytes())
+    profile = plistlib.loads((HERE / "Basic.terminal").read_bytes())
     name = profile["name"]
     data[TERMINAL] = {
         "Window Settings": {name: profile},

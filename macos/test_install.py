@@ -58,6 +58,9 @@ class InstallTests(unittest.TestCase):
     def test_repeat(self):
         self.install("--files-only")
         self.assertTrue((self.home / ".zshrc").samefile(ROOT / "zshrc"))
+        self.assertFalse((self.home / ".bin").exists())
+        self.assertTrue((self.home / ".local/bin/docker-run").samefile(ROOT / "docker-run"))
+        self.assertTrue((self.home / ".vim/.vimrc").samefile(ROOT / "vimrc"))
         self.assertFalse((self.home / ".config/gh").is_symlink())
         self.assertFalse((self.home / ".config/gh/hosts.yml").exists())
         self.assertFalse((self.home / ".config/pip/pip.conf").exists())
@@ -75,12 +78,13 @@ class InstallTests(unittest.TestCase):
     def test_conflicts(self):
         (self.home / ".config").symlink_to(self.base)
         (self.home / ".zshrc").write_text("my config")
-        (self.home / ".vimrc").symlink_to("missing")
+        (self.home / ".vim").mkdir()
+        (self.home / ".vim/.vimrc").symlink_to("missing")
         (self.home / ".gnupg").mkdir()
         self.install("--files-only")
         self.assertFalse((self.base / "gh").exists())
         self.assertEqual((self.home / ".zshrc").read_text(), "my config")
-        self.assertEqual(os.readlink(self.home / ".vimrc"), "missing")
+        self.assertEqual(os.readlink(self.home / ".vim/.vimrc"), "missing")
         self.assertEqual(list((self.home / ".gnupg").iterdir()), [])
 
     def fake_tools(self):
@@ -124,8 +128,8 @@ esac
         self.assertEqual(list(self.home.iterdir()), [])
         self.install("--files-only")
         self.install("--check", "--files-only")
-        (self.home / ".vimrc").unlink()
-        (self.home / ".vimrc").symlink_to("missing")
+        (self.home / ".vim/.vimrc").unlink()
+        (self.home / ".vim/.vimrc").symlink_to("missing")
         (self.home / ".gitconfig").write_text("local\n")
         diff = self.install("--check", "--files-only", check=False)
         self.assertEqual(diff.returncode, 1)
@@ -158,7 +162,7 @@ esac
 
         self.assertEqual(
             cmd("/bin/zsh", "-lc", "command -v gh-repo-sync").strip(),
-            str(self.home / ".bin/gh-repo-sync"),
+            str(self.home / ".local/bin/gh-repo-sync"),
         )
         cmd("/usr/bin/git", "init", "-q")
         (repo / "file").write_text("line\n")

@@ -76,5 +76,5 @@ fi
 if [[ -n "$HOMEBREW_PREFIX" && ":${PATH}:" == *":$HOMEBREW_PREFIX/opt/ccache/libexec:"* ]]; then
     path=("$HOMEBREW_PREFIX/opt/ccache/libexec" $path)
 fi
-path=("$HOME/.bin" $path "$HOME/.docker/bin")
+path=("$HOME/.local/bin" $path "$HOME/.docker/bin")
 [[ ! -r "$HOME/.zshrc.local" ]] || source "$HOME/.zshrc.local"
